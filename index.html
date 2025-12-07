@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillSwap Junior</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif;}
+		/* ---------- ÉCRANS PARAMÈTRES ---------- */
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  background: url("https://image.noelshack.com/fichiers/2025/49/6/1765049411-file-0000000074c4722f9e530ddf55fcc7c3.jpg") center/cover no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease-in-out;
+  padding: 25px;
+  overflow-y: auto;
+}
+.screen.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---------- Titres ---------- */
+.screen h2 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: white;
+  text-align: center;
+  margin-top: 50px;
+}
+
+/* ---------- Boutons ---------- */
+.settingsOptions, .settingsOptions button, .themeBtn, #notifToggle {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+}
+
+.settingsBtn, .themeBtn, #notifToggle {
+  width: 240px;
+  padding: 14px 20px;
+  border-radius: 12px;
+  border: none;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: white;
+  background: rgba(0, 0, 0, 0.5);
+  transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.settingsBtn:hover, .themeBtn:hover, #notifToggle:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+}
+
+#notifToggle.inactive {
+  background: rgba(255,0,0,0.6);
+}
+
+#notifToggle.active {
+  background: rgba(0,200,0,0.6);
+}
+
+/* ---------- Historique ---------- */
+#historyList p {
+  color: white;
+  font-size: 1rem;
+  margin: 6px 0;
+}
+
+/* ---------- À propos ---------- */
+#aboutScreen p {
+  color: white;
+  max-width: 700px;
+  text-align: center;
+  line-height: 1.6;
+  font-size: 1.05rem;
+  margin: 30px auto;
+}
+
+/* ---------- Adaptation mobile ---------- */
+@media(max-width: 420px){
+  .settingsBtn, .themeBtn, #notifToggle {
+    width: 86vw;
+    font-size: 1rem;
+    padding: 12px 16px;
+  }
+
+  #aboutScreen p {
+    max-width: 90vw;
+    font-size: 1rem;
+  }
+
+  #historyList p {
+    font-size: 0.95rem;
+  }
+}
+		#menuContent {
+  position:fixed;
+  top:60px;
+  left:10px;
+  width:220px;
+  background:rgba(0,0,0,0.95);
+  color:white;
+  border-radius:10px;
+  display:none;
+  flex-direction:column;
+  gap:10px;
+  padding:12px;
+  z-index:9999;
+  box-shadow:0 8px 24px rgba(0,0,0,0.5);
+}
+.menuItem {
+  padding:10px 14px;
+  border-radius:8px;
+  border:none;
+  background:rgba(255,255,255,0.1);
+  color:white;
+  font-weight:700;
+  cursor:pointer;
+  text-align:left;
+  transition:background 0.2s;
+}
+.menuItem:hover { background:rgba(255,255,255,0.25); }
+html,body{height:100%;overflow:hidden;background:#111}
+		#secondWelcomeScreen {
+  background: url("https://image.noelshack.com/fichiers/2025/49/7/1765110323-file-0000000014b071fbb38c972e45428d59-2.jpeg") center/cover no-repeat;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .5s;
+  z-index: 5000;
+}
+#secondWelcomeScreen.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+  /* ---------- Bouton Devenir Mentor ---------- */
+#btnBecomeMentor {
+  width:270px;
+  height:80px;
+  border-radius:16px;
+  border:0;
+  color:#fff;
+  font-weight:700;
+  font-size:1.15rem;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 6px 24px rgba(0,0,0,0.35);
+  transition:transform .2s, box-shadow .2s;
+  text-shadow:0 2px 6px rgba(0,0,0,.5);
+  background:url("https://image.noelshack.com/fichiers/2025/49/6/1765049411-file-0000000074c4722f9e530ddf55fcc7c3.jpg") center/cover no-repeat;
+}
+#btnBecomeMentor:hover { transform: scale(1.05); }
+#btnBecomeMentor:active { transform: translateY(2px); }
+
+/* ---------- Formulaire Devenir Mentor ---------- */
+#becomeMentorScreen {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  position:fixed;
+  inset:0;
+  background:url("https://image.noelshack.com/fichiers/2025/49/6/1765049411-file-0000000074c4722f9e530ddf55fcc7c3.jpg") center/cover no-repeat;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .5s;
+  padding:25px;
+  overflow-y:auto;
+}
+#becomeMentorScreen.active { opacity:1; pointer-events:auto; }
+
+#becomeMentorScreen .card {
+  width:100%;
+  max-width:460px;
+  background:rgba(255,255,255,0.95);
+  padding:22px;
+  border-radius:14px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.35);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  margin-top:20px;
+}
+#becomeMentorScreen input[type="text"],
+#becomeMentorScreen select {
+  padding:12px 14px;
+  border-radius:10px;
+  border:1px solid #ddd;
+  font-size:1rem;
+}
+#submitMentor {
+  padding:12px;
+  border-radius:10px;
+  border:0;
+  background:#2f8ae6;
+  color:white;
+  font-weight:700;
+  cursor:pointer;
+}
+#submitMentor:hover { transform: scale(1.03); }
+#submitMentor:active { transform: translateY(2px); }
+
+/* ---------- Splash ---------- */
+#splash{
+position:fixed;inset:0;
+background:url("https://image.noelshack.com/fichiers/2025/49/6/1765047888-file-00000000256471fdaca9bac703e9d089.jpg") center/cover no-repeat;
+display:flex;justify-content:center;align-items:center;
+z-index:9999;
+animation:splashAnim 6s ease-in-out forwards;
+}
+@keyframes splashAnim{
+0%{opacity:0;transform:scale(1);}
+20%{opacity:1;transform:scale(1.04);}
+80%{opacity:1;}
+100%{opacity:0;}
+}
+
+/* ---------- Screens ---------- */
+.screen{
+position:fixed;inset:0;
+display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+background:url("https://image.noelshack.com/fichiers/2025/49/6/1765049411-file-0000000074c4722f9e530ddf55fcc7c3.jpg") center/cover no-repeat;
+opacity:0;pointer-events:none;transition:opacity .5s;
+padding:25px;overflow-y:auto;
+}
+.screen.active{opacity:1;pointer-events:auto}
+
+/* ---------- Header ---------- */
+header{
+position:absolute;top:20px;left:20px;display:flex;align-items:center;gap:10px;z-index:50;
+}
+.menu{display:flex;flex-direction:column;gap:4px;width:30px;}
+.menu div{height:4px;background:white;border-radius:2px;}
+#appLogo{width:40px;height:40px;border-radius:6px;object-fit:cover;}
+
+/* ---------- Center icon for home ---------- */
+#centerIcon{width:110px;height:110px;margin-top:100px;animation:pulse 2s infinite;}
+@keyframes pulse{0%{transform:scale(1);}50%{transform:scale(1.16);}100%{transform:scale(1);}}
+
+/* ---------- Top image for other screens ---------- */
+.screen-top-img{
+width:100px;height:100px;margin-top:50px;margin-bottom:20px;
+object-fit:contain;animation:pulse 2s infinite;
+}
+
+/* ---------- Buttons ---------- */
+.home-buttons, .mentorBtns{display:flex;flex-direction:column;gap:22px;align-items:center;margin-top:40px;}
+.btn, .mentorBtn{
+width:270px;height:80px;border-radius:16px;border:0;
+color:#fff;font-weight:700;font-size:1.15rem;
+cursor:pointer;display:flex;align-items:center;justify-content:center;
+box-shadow:0 6px 24px rgba(0,0,0,0.35);transition:transform .2s, box-shadow .2s;
+text-shadow:0 2px 6px rgba(0,0,0,.5);
+}
+.btn{background:url("https://image.noelshack.com/fichiers/2025/49/6/1765047888-file-00000000256471fdaca9bac703e9d089.jpg") center/cover no-repeat;}
+.mentorBtn{background:url("https://image.noelshack.com/fichiers/2025/49/6/1765049411-file-0000000074c4722f9e530ddf55fcc7c3.jpg") center/cover no-repeat;}
+.btn:hover, .mentorBtn:hover{transform:scale(1.05);}
+.btn:active, .mentorBtn:active{transform:translateY(2px);}
+
+/* ---------- Form ---------- */
+.card{
+width:100%; max-width:460px; background:rgba(255,255,255,0.95);
+padding:22px; border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,0.35);
+display:flex; flex-direction:column; gap:12px; margin-top:20px;
+}
+input[type="text"]{padding:12px 14px;border-radius:10px;border:1px solid #ddd;font-size:1rem;}
+.submitBtn{padding:12px;border-radius:10px;border:0;background:#2f8ae6;color:white;font-weight:700;cursor:pointer;}
+
+/* ---------- Lists ---------- */
+#annonceList, #userList, #inboxList{width:100%; max-width:720px;margin-top:12px;display:flex;flex-direction:column;gap:12px;}
+.annonce, .userItem, .msgItem{background:rgba(255,255,255,0.95);padding:14px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,0.18);}
+.annonce h3, .userItem h3, .msgItem h3{color:#1e73d5;font-size:1.1rem;margin-bottom:6px;}
+.meta{color:#444;font-size:.95rem;}
+.deleteBtn, .msgBtn, .replyBtn, .msgDeleteBtn{margin-top:10px;border:0;padding:10px;border-radius:10px;cursor:pointer;font-weight:700;}
+.deleteBtn{background:#ff4d4f;color:white;}
+.msgBtn, .replyBtn{background:#2f8ae6;color:white;}
+.msgDeleteBtn{background:#ff5252;color:white;}
+
+/* ---------- Notification ---------- */
+#notif{
+position:fixed;top:20px;left:50%;transform:translateX(-50%);
+background:#00c853;color:white;padding:10px 16px;border-radius:10px;
+box-shadow:0 8px 30px rgba(0,0,0,0.25);opacity:0;pointer-events:none;transition:opacity .3s,transform .25s;z-index:9999;
+}
+#notif.show{opacity:1;transform:translateX(-50%) translateY(6px);pointer-events:auto;}
+
+@media(max-width:420px){
+.btn, .mentorBtn{width:86vw;height:72px;}
+#centerIcon, .screen-top-img{width:86px;height:86px;}
+.card{padding:16px;}
+.annonce, .userItem, .msgItem{padding:12px;}
+}
+</style>
+</head>
+<body>
+
+<div id="notif">Notification</div>
+<div id="splash"></div>
+		<!-- SECOND WELCOME SCREEN -->
+<div id="secondWelcomeScreen" class="screen">
+  <img src="https://img.icons8.com/?size=100&id=XNnEBOv1pokf&format=png&color=000000" 
+       alt="Homme icône" class="screen-top-img">
+  <h1 style="color:white;text-shadow:0 3px 10px rgba(0,0,0,0.6);margin-bottom:30px;">Bienvenue !</h1>
+  <button id="btnStart" class="btn" style="width:220px;height:60px;font-size:1.1rem;">Appuyer pour commencer</button>
+</div>
+		<!-- Menu Hamburger -->
+<div id="menuContent">
+  <button class="menuItem" data-action="themes">Thèmes</button>
+  <button class="menuItem" data-action="notifications">Notifications</button>
+  <button class="menuItem" data-action="history">Historique de connexion</button>
+  <button class="menuItem" data-action="about">À propos</button>
+</div>
+
+<!-- HOME -->
+<div id="home" class="screen">
+<header>
+<div class="menu"><div></div><div></div><div></div></div>
+<img id="appLogo" src="https://image.noelshack.com/fichiers/2025/49/6/1765047734-design-sans-titre-20251206-185932-0000.jpg" alt="Logo app">
+</header>
+<img id="centerIcon" src="https://img.icons8.com/?size=100&id=G44HkjZjDMBJ&format=png&color=000000" alt="icone centrale">
+<div class="home-buttons">
+<button class="btn" id="btnForm">Publie tes compétences</button>
+<button class="btn" id="btnDiscover">Découvre tes compétences</button>
+<button class="btn" id="btnMentor">Rejoins un mentor</button>
+<button class="btn" id="btnMessage">Échanger avec un utilisateur</button>
+<button class="btn" id="btnInbox">Boîte de réception</button>
+</div>
+</div>
+
+<!-- FORM -->
+<div id="formScreen" class="screen">
+<img class="screen-top-img" src="https://img.icons8.com/?size=100&id=121694&format=png&color=000000" alt="icone form">
+<div class="card">
+<input id="name" type="text" placeholder="Ton nom ou pseudo" required>
+<input id="skill" type="text" placeholder="Ce que tu sais faire" required>
+<input id="want" type="text" placeholder="Ce que tu veux apprendre" required>
+<input id="contact" type="text" placeholder="Ton contact (email / tel / réseau)" required>
+<button class="submitBtn" id="submitSkill">Publier</button>
+</div>
+</div>
+
+<!-- DISCOVER -->
+<div id="discoverScreen" class="screen">
+<img class="screen-top-img" src="https://img.icons8.com/?size=100&id=114917&format=png&color=000000" alt="icone discover">
+<h2 style="color:white;margin-bottom:12px">Compétences publiées</h2>
+<div id="annonceList"></div>
+</div>
+
+<!-- MENTOR -->
+<div id="mentorScreen" class="screen">
+<img class="screen-top-img" src="https://img.icons8.com/?size=100&id=111402&format=png&color=000000" alt="icone mentor">
+<h2 style="color:white;margin-bottom:12px">Mentorat — Choisis</h2>
+<div class="mentorBtns">
+<button class="mentorBtn" data-target="mentorList1">Voir les mentors</button>
+<button class="mentorBtn" data-target="mentorList2">Contacter un mentor</button>
+<button class="mentorBtn" data-target="mentorList3">Planifier un rendez-vous</button>
+  <button class="mentorBtn" id="btnBecomeMentor">Devenir mentor</button>
+  </div>
+</div>
+		<!-- ÉCRAN THÈME -->
+<div id="themeScreen" class="screen">
+  <h2 style="color:white; margin-top:50px; text-align:center;">Choisis ton thème</h2>
+  <div style="display:flex; flex-direction:column; gap:20px; align-items:center; margin-top:40px;">
+    <button class="themeBtn" data-theme="dark">Sombre</button>
+    <button class="themeBtn" data-theme="light">Clair</button>
+  </div>
+</div>
+		<!-- ÉCRAN HISTORIQUE -->
+<div id="historyScreen" class="screen">
+  <h2 style="color:white; margin-top:50px; text-align:center;">Historique de connexion</h2>
+  <div id="historyList" style="margin-top:30px; max-width:720px; color:white; display:flex; flex-direction:column; gap:10px; text-align:center;">
+    <p>Aucun historique pour le moment.</p>
+  </div>
+</div>
+		<!-- ÉCRAN NOTIFICATIONS -->
+<div id="notifScreen" class="screen">
+  <h2 style="color:white; margin-top:50px; text-align:center;">Notifications</h2>
+  <button id="notifToggle" class="inactive" style="padding:12px 20px; border-radius:10px; font-weight:700;">
+    Activer les notifications
+  </button>
+</div>
+		<!-- ÉCRAN À PROPOS -->
+<div id="aboutScreen" class="screen">
+  <h2 style="color:white; margin-top:50px; text-align:center;">À propos</h2>
+  <p style="color:white; max-width:700px; margin:30px auto; text-align:center; line-height:1.6;">
+    SkillSwap Junior, créé par Hassan Bamba, est un site révolutionnaire qui te permet de publier tes compétences, découvrir celles des autres et échanger avec des mentors. Apprends, partage et connecte-toi facilement avec une communauté dynamique et passionnée. Avec SkillSwap Junior, développe tes talents, inspire les autres et ouvre-toi à de nouvelles opportunités !
+
+  </p>
+</div>
+
+<!-- FORMULAIRE POUR DEVENIR MENTOR -->
+<div id="becomeMentorScreen" class="screen">
+  <img class="screen-top-img" src="https://img.icons8.com/?size=100&id=121694&format=png&color=000000" alt="icone form">
+  <div class="card">
+    <input id="mentorName" type="text" placeholder="Ton nom ou pseudo" required>
+    <select id="mentorSpecialty" required>
+      <option value="" disabled selected>Choisis ta spécialité</option>
+      <option value="Mathématiques">Mathématiques</option>
+      <option value="Programmation">Programmation</option>
+      <option value="Musique">Musique</option>
+      <option value="Autre">Autre</option>
+    </select>
+    <input id="mentorContact" type="text" placeholder="Ton contact (email / tel / réseau)" required>
+    <button class="submitBtn" id="submitMentor">Devenir mentor</button>
+</div>
+</div>
+
+<div id="mentorList1" class="screen">
+<h2 style="color:white;margin-bottom:12px">Mentors disponibles</h2>
+<div style="color:white;font-size:1rem;max-width:720px">
+<p>- Mentor A — Mathématiques</p>
+<p>- Mentor B — Programmation</p>
+<p>- Mentor C — Musique</p>
+</div>
+</div>
+<div id="mentorList2" class="screen">
+<h2 style="color:white;margin-bottom:12px">Contacter un mentor</h2>
+<p style="color:white">Envoyer un message à un mentor.</p>
+</div>
+<div id="mentorList3" class="screen">
+<h2 style="color:white;margin-bottom:12px">Planifier un rendez-vous</h2>
+<p style="color:white">Choisir une date et organiser un échange.</p>
+</div>
+
+<!-- USERS & MESSAGES -->
+<div id="userMessageScreen" class="screen">
+<h2 style="color:white;margin-bottom:12px">Utilisateurs & Publications</h2>
+<div id="userList"></div>
+</div>
+
+<!-- INBOX -->
+<div id="inboxScreen" class="screen">
+<h2 style="color:white;margin-bottom:12px">Boîte de réception</h2>
+<div id="inboxList"></div>
+</div>
+
+<script>
+const screens=document.querySelectorAll('.screen');
+function showScreen(id){screens.forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+setTimeout(()=>{document.getElementById('splash').style.display='none';showScreen('home');},6000);
+
+// Home buttons
+document.getElementById('btnForm').onclick=()=>showScreen('formScreen');
+document.getElementById('btnDiscover').onclick=()=>{showScreen('discoverScreen');renderAnnonces();};
+document.getElementById('btnMentor').onclick=()=>showScreen('mentorScreen');
+document.getElementById('btnMessage').onclick=()=>{showScreen('userMessageScreen');renderUserMessages();};
+document.getElementById('btnInbox').onclick=()=>{showScreen('inboxScreen');renderInbox();};
+
+// Mentor buttons
+document.querySelectorAll('.mentorBtn').forEach(b=>{b.onclick=()=>showScreen(b.dataset.target);});
+
+// Swipe back
+let startX=0;
+screens.forEach(sc=>{
+sc.addEventListener('touchstart',e=>startX=e.touches[0].clientX);
+sc.addEventListener('touchend',e=>{if(e.changedTouches[0].clientX-startX>60){showScreen('home');}});
+});
+		const menuBtn = document.querySelector('.menu');
+const menuContent = document.getElementById('menuContent');
+
+menuBtn.onclick = () => {
+  menuContent.style.display = menuContent.style.display === 'flex' ? 'none' : 'flex';
+};
+
+
+// Après splash, afficher l'écran secondaire
+setTimeout(() => {
+  document.getElementById('splash').style.display = 'none';
+  showScreen('secondWelcomeScreen');
+}, 6000);
+
+// Bouton "Appuyer pour commencer"
+document.getElementById('btnStart').onclick = () => {
+  showScreen('home');
+};
+// ---------- Form & annonces ----------
+let annonces=[];let messages=[];
+const notif=document.getElementById('notif');
+function showNotif(txt,color="#00c853"){notif.textContent=txt;notif.style.background=color;notif.classList.add('show');setTimeout(()=>notif.classList.remove('show'),2000);}
+
+document.getElementById('submitSkill').onclick=()=>{
+const n=document.getElementById('name').value.trim();
+const s=document.getElementById('skill').value.trim();
+const w=document.getElementById('want').value.trim();
+const c=document.getElementById('contact').value.trim();
+if(!n||!s||!w||!c){showNotif("Remplis tous les champs !","#ff5252");return;}
+annonces.push({name:n,skill:s,want:w,contact:c});
+document.getElementById('name').value='';document.getElementById('skill').value='';document.getElementById('want').value='';document.getElementById('contact').value='';
+showNotif("Compétence publiée avec succès ✔️");
+setTimeout(()=>{showScreen('discoverScreen');renderAnnonces();},450);
+}
+
+function renderAnnonces(){
+const list=document.getElementById('annonceList');list.innerHTML='';
+if(annonces.length===0){list.innerHTML=`<p style="color:white;font-size:1.05rem">Aucune compétence publiée pour le moment.</p>`;return;}
+annonces.forEach((a,i)=>{
+const div=document.createElement('div');div.className='annonce';
+div.innerHTML=`<h3>${escapeHtml(a.skill)}</h3>
+<div class="meta"><strong>Pseudo :</strong> ${escapeHtml(a.name)}</div>
+<div class="meta"><strong>Veut apprendre :</strong> ${escapeHtml(a.want)}</div>
+<div class="meta"><strong>Contact :</strong> ${escapeHtml(a.contact)}</div>
+<button class="deleteBtn" data-index="${i}">Supprimer</button>`;
+list.appendChild(div);
+});
+document.querySelectorAll('.deleteBtn').forEach(btn=>btn.onclick=()=>{annonces.splice(Number(btn.dataset.index),1);renderAnnonces();showNotif("Compétence supprimée","#ff5252");});
+}
+
+// ---------- Users & Messages ----------
+function renderUserMessages(){
+const list=document.getElementById('userList');list.innerHTML='';
+if(annonces.length===0){list.innerHTML=`<p style="color:white">Aucun utilisateur pour le moment.</p>`;return;}
+annonces.forEach((a,i)=>{
+const div=document.createElement('div');div.className='userItem';
+div.innerHTML=`<h3>${escapeHtml(a.name)}</h3>
+<div class="meta"><strong>Compétence :</strong> ${escapeHtml(a.skill)}</div>
+<div class="meta"><strong>Veut :</strong> ${escapeHtml(a.want)}</div>
+<div class="meta"><strong>Contact :</strong> ${escapeHtml(a.contact)}</div>
+<button class="msgBtn" data-index="${i}">Envoyer message</button>`;
+list.appendChild(div);
+});
+document.querySelectorAll('.msgBtn').forEach(btn=>{
+btn.onclick=()=>{
+const idx=Number(btn.dataset.index);
+const msg=prompt(`Envoyer un message à ${annonces[idx].name}:`);
+if(msg){messages.push({to:annonces[idx].name,from:"Toi",text:msg});showNotif("Message envoyé avec succès ✔️");showNotif(`Vous avez reçu un message de ${"Toi"}`);}}});
+}
+
+// ---------- Inbox ----------
+function renderInbox(){
+const list=document.getElementById('inboxList');list.innerHTML='';
+if(messages.length===0){list.innerHTML=`<p style="color:white">Aucun message pour le moment.</p>`;return;}
+messages.forEach((m,i)=>{
+const div=document.createElement('div');div.className='msgItem';
+div.innerHTML=`<h3>De: ${escapeHtml(m.from)}</h3>
+<p>${escapeHtml(m.text)}</p>
+<button class="replyBtn" data-index="${i}">Répondre</button>
+<button class="msgDeleteBtn" data-index="${i}">Supprimer</button>`;
+list.appendChild(div);
+});
+document.querySelectorAll('.replyBtn').forEach(btn=>{
+btn.onclick=()=>{
+const idx=Number(btn.dataset.index);
+const reply=prompt(`Répondre à ${messages[idx].from}:`);
+if(reply){messages.push({to:messages[idx].from,from:"Toi",text:reply});showNotif("Message envoyé avec succès ✔️");showNotif(`Vous avez reçu un message de ${"Toi"}`);}
+}});
+document.querySelectorAll('.msgDeleteBtn').forEach(btn=>{
+btn.onclick=()=>{
+const idx=Number(btn.dataset.index);
+messages.splice(idx,1); renderInbox(); showNotif("Message supprimé","#ff5252");
+}});
+}
+  // ----------------------- Bouton Devenir Mentor -----------------------
+document.getElementById('btnBecomeMentor').onclick = () => {
+  showScreen('becomeMentorScreen');
+};
+
+// ----------------------- Tableau mentors (vide au départ) -----------------------
+let mentors = [];
+
+// ----------------------- Formulaire Devenir Mentor -----------------------
+document.getElementById('submitMentor').onclick = () => {
+  const name = document.getElementById('mentorName').value.trim();
+  const specialty = document.getElementById('mentorSpecialty').value;
+  const contact = document.getElementById('mentorContact').value.trim();
+
+  if (!name || !specialty || !contact) {
+    showNotif("Remplis tous les champs !", "#ff5252");
+    return;
+  }
+
+  mentors.push({name, specialty, contact}); // Ajouter mentor
+  document.getElementById('mentorName').value = '';
+  document.getElementById('mentorSpecialty').value = '';
+  document.getElementById('mentorContact').value = '';
+
+  showNotif("Tu es maintenant mentor ✔️");
+  showScreen('mentorScreen');
+  updateMentorScreens();
+};
+
+// ----------------------- Notifications -----------------------
+function showNotif(message, bg = "#2f8ae6") {
+  const notif = document.createElement('div');
+  notif.textContent = message;
+  notif.style.position = "fixed";
+  notif.style.top = "15px";
+  notif.style.left = "50%";
+  notif.style.transform = "translateX(-50%)";
+  notif.style.padding = "12px 20px";
+  notif.style.background = bg;
+  notif.style.color = "#fff";
+  notif.style.fontWeight = "700";
+  notif.style.borderRadius = "8px";
+  notif.style.zIndex = "9999";
+  notif.style.boxShadow = "0 4px 12px rgba(0,0,0,0.3)";
+  document.body.appendChild(notif);
+  setTimeout(() => notif.remove(), 2000);
+}
+
+// ----------------------- Voir les mentors -----------------------
+function renderMentorList() {
+  const listScreen = document.getElementById('mentorList1');
+  if (!listScreen) return;
+
+  listScreen.innerHTML = `<h2 style="color:white;margin-bottom:12px">Mentors disponibles</h2>`;
+  if (mentors.length === 0) {
+    listScreen.innerHTML += `<p style="color:white;font-size:1rem">Aucun mentor enregistré.</p>`;
+    return;
+  }
+
+  const container = document.createElement('div');
+  container.style.display = "flex";
+  container.style.flexWrap = "wrap";
+  container.style.gap = "12px";
+
+  mentors.forEach((m) => {
+    const vase = document.createElement('div');
+    vase.style.background = "rgba(255,255,255,0.95)";
+    vase.style.borderRadius = "12px";
+    vase.style.padding = "14px";
+    vase.style.minWidth = "180px";
+    vase.style.boxShadow = "0 6px 20px rgba(0,0,0,0.3)";
+    vase.innerHTML = `
+      <strong>${m.name}</strong><br>
+      <span style="font-size:0.9rem;color:#333">${m.specialty}</span>
+    `;
+    container.appendChild(vase);
+  });
+
+  listScreen.appendChild(container);
+}
+
+// ----------------------- Contacter un mentor -----------------------
+function renderContactMentor() {
+  const listScreen = document.getElementById('mentorList2');
+  if (!listScreen) return;
+
+  listScreen.innerHTML = `<h2 style="color:white;margin-bottom:12px">Contacter un mentor</h2>`;
+  if (mentors.length === 0) {
+    listScreen.innerHTML += `<p style="color:white">Aucun mentor enregistré.</p>`;
+    return;
+  }
+
+  const container = document.createElement('div');
+  container.style.display = 'flex';
+  container.style.flexDirection = 'column';
+  container.style.gap = '10px';
+  container.style.maxWidth = '720px';
+
+  mentors.forEach((m, i) => {
+    const div = document.createElement('div');
+    div.style.background = 'rgba(255,255,255,0.95)';
+    div.style.padding = '10px';
+    div.style.borderRadius = '12px';
+    div.style.display = 'flex';
+    div.style.justifyContent = 'space-between';
+    div.style.alignItems = 'center';
+    div.innerHTML = `
+      <span><strong>${m.name}</strong> — ${m.specialty}</span>
+      <button class="msgBtn" data-index="${i}">Envoyer message</button>
+    `;
+    container.appendChild(div);
+  });
+
+  listScreen.appendChild(container);
+
+  // Boutons envoyer message
+  listScreen.querySelectorAll('.msgBtn').forEach(btn => {
+    btn.onclick = () => {
+      const idx = Number(btn.dataset.index);
+      const msg = prompt(`Envoyer un message à ${mentors[idx].name}:`);
+      if (msg) {
+        messages.push({to: mentors[idx].name, from: "Toi", text: msg});
+        showNotif("Message envoyé avec succès ✔️");
+        showNotif(`Vous avez reçu un message de Toi`);
+      }
+    };
+  });
+}
+
+// ----------------------- Planifier rendez-vous -----------------------
+function renderRdvMentor() {
+  const listScreen = document.getElementById('mentorList3');
+  if (!listScreen) return;
+
+  listScreen.innerHTML = `<h2 style="color:white;margin-bottom:12px">Planifier un rendez-vous</h2>`;
+  if (mentors.length === 0) {
+    listScreen.innerHTML += `<p style="color:white">Aucun mentor enregistré.</p>`;
+    return;
+  }
+
+  const container = document.createElement('div');
+  container.style.display = 'flex';
+  container.style.flexDirection = 'column';
+  container.style.gap = '12px';
+  container.style.maxWidth = '720px';
+
+  mentors.forEach((m, i) => {
+    const div = document.createElement('div');
+    div.style.background = 'rgba(255,255,255,0.95)';
+    div.style.padding = '10px';
+    div.style.borderRadius = '12px';
+    div.innerHTML = `
+      <strong>${m.name}</strong> — ${m.specialty} <br>
+      <input type="date" id="rdvDate${i}" style="margin-top:5px;">
+      <input type="time" id="rdvTime${i}" style="margin-top:5px;">
+      <button onclick="scheduleRdv(${i})">Planifier</button>
+    `;
+    container.appendChild(div);
+  });
+
+  listScreen.appendChild(container);
+}
+
+function scheduleRdv(idx) {
+  const date = document.getElementById(`rdvDate${idx}`).value;
+  const time = document.getElementById(`rdvTime${idx}`).value;
+  if (!date || !time) return showNotif("Sélectionne une date et une heure","#ff5252");
+  showNotif(`Rendez-vous avec ${mentors[idx].name} planifié le ${date} à ${time} ✔️`);
+}
+
+// ----------------------- Synchroniser tous les écrans mentor -----------------------
+function updateMentorScreens() {
+  renderMentorList();       // Voir les mentors
+  renderContactMentor();    // Contacter
+  renderRdvMentor();        // Planifier RDV
+}
+
+// Appeler au lancement pour afficher les mentors enregistrés (s’il y en a)
+updateMentorScreens();
+  /* ======================================================
+      🔥  SYSTÈME DE SAUVEGARDE AUTOMATIQUE GLOBAL
+   ====================================================== */
+
+// Liste des données à sauvegarder
+let DATA = {
+    mentors: [],
+    users: [],
+    skills: [],
+    inbox: [],
+    messages: []
+};
+
+// Charger depuis localStorage
+function loadData() {
+    const saved = localStorage.getItem("APP_DATA");
+    if (saved) {
+        DATA = JSON.parse(saved);
+    }
+}
+
+// Sauvegarde automatique
+function saveData() {
+    localStorage.setItem("APP_DATA", JSON.stringify(DATA));
+}
+
+// Ajouter une donnée dans une catégorie
+function addTo(category, item) {
+    if (!DATA[category]) DATA[category] = [];
+    DATA[category].push(item);
+    saveData();
+}
+
+// Remplacer une catégorie entière
+function setData(category, newValue) {
+    DATA[category] = newValue;
+    saveData();
+}
+
+// Effacer une donnée (ex : supprimer un message)
+function removeFrom(category, index) {
+    if (!DATA[category]) return;
+    DATA[category].splice(index, 1);
+    saveData();
+}
+		// --- Création des écrans paramètres ---
+function createSettingsScreens() {
+  // Thème
+  if(!document.getElementById('themeScreen')) {
+    const themeScreen = document.createElement('div');
+    themeScreen.id = 'themeScreen';
+    themeScreen.className = 'screen';
+    themeScreen.style.background = 'url("https://image.noelshack.com/fichiers/2025/49/6/1765049411-file-0000000074c4722f9e530ddf55fcc7c3.jpg") center/cover no-repeat';
+    themeScreen.style.justifyContent = 'center';
+    themeScreen.style.alignItems = 'center';
+    themeScreen.innerHTML = `
+      <div class="card" style="text-align:center;">
+        <h2 style="color:#111;margin-bottom:20px;">Choisis le thème</h2>
+        <button id="darkThemeBtn" class="btn" style="margin-bottom:12px;">Sombre</button>
+        <button id="lightThemeBtn" class="btn">Clair</button>
+      </div>
+    `;
+    document.body.appendChild(themeScreen);
+
+    document.getElementById('darkThemeBtn').onclick = () => {
+      document.body.style.background = '#111';
+      document.body.style.color = '#fff';
+      showScreen('home');
+      menuContent.style.display = 'none';
+    };
+
+    document.getElementById('lightThemeBtn').onclick = () => {
+      document.body.style.background = '#fff';
+      document.body.style.color = '#111';
+      showScreen('home');
+      menuContent.style.display = 'none';
+    };
+  }
+
+  // Notifications
+  if(!document.getElementById('notifScreen')) {
+    const notifScreen = document.createElement('div');
+    notifScreen.id = 'notifScreen';
+    notifScreen.className = 'screen';
+    notifScreen.style.background = 'url("https://image.noelshack.com/fichiers/2025/49/6/1765049411-file-0000000074c4722f9e530ddf55fcc7c3.jpg") center/cover no-repeat';
+    notifScreen.style.justifyContent = 'center';
+    notifScreen.style.alignItems = 'center';
+    notifScreen.innerHTML = `
+      <div class="card" style="text-align:center;">
+        <h2 style="color:#111;margin-bottom:20px;">Notifications</h2>
+        <p style="color:#111;">Ici tu pourras gérer les notifications de l'application, activer ou désactiver les alertes pour les nouvelles compétences publiées, messages et annonces importantes.</p>
+      </div>
+    `;
+    document.body.appendChild(notifScreen);
+  }
+
+  // À propos
+  if(!document.getElementById('aboutScreen')) {
+    const aboutScreen = document.createElement('div');
+    aboutScreen.id = 'aboutScreen';
+    aboutScreen.className = 'screen';
+    aboutScreen.style.background = 'url("https://image.noelshack.com/fichiers/2025/49/6/1765049411-file-0000000074c4722f9e530ddf55fcc7c3.jpg") center/cover no-repeat';
+    aboutScreen.style.justifyContent = 'center';
+    aboutScreen.style.alignItems = 'center';
+    aboutScreen.innerHTML = `
+      <div class="card" style="text-align:center;">
+        <h2 style="color:#111;margin-bottom:20px;">À propos de SkillSwap Junior</h2>
+        <p style="color:#111;">SkillSwap Junior est l'application révolutionnaire qui te permet de publier, découvrir et échanger des compétences avec d'autres jeunes. Que tu veuilles apprendre, enseigner ou collaborer, tout devient simple, rapide et sécurisé. Rejoins une communauté dynamique et transforme tes talents en opportunités !</p>
+      </div>
+    `;
+    document.body.appendChild(aboutScreen);
+  }
+}
+
+// --- Affichage des écrans selon le menu ---
+document.querySelectorAll('.menuItem').forEach(btn => {
+  btn.onclick = () => {
+    const action = btn.dataset.action;
+    switch(action){
+      case "themes":
+        createSettingsScreens();
+        showScreen('themeScreen');
+        break;
+      case "notifications":
+        createSettingsScreens();
+        showScreen('notifScreen');
+        break;
+      case "about":
+        createSettingsScreens();
+        showScreen('aboutScreen');
+        break;
+      case "history":
+        alert("Historique de connexion non implémenté pour l'instant");
+        break;
+    }
+    menuContent.style.display = 'none'; // fermer le menu
+  };
+});
+
+// Tout effacer
+function clearAllData() {
+    localStorage.removeItem("APP_DATA");
+    DATA = { mentors: [], users: [], skills: [], inbox: [], messages: [] };
+}
+
+// Charger automatiquement au lancement
+loadData();
+
+function escapeHtml(str){return String(str).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+</script>
+</body>
+</html>
